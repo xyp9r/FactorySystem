@@ -6,6 +6,7 @@ using FactorySystem.Endpoints;
 using FluentValidation;
 using FluentValidation.Results;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Components.Authorization;
 using Moq;
 
 namespace FactorySystem.Tests;
@@ -79,5 +80,33 @@ public class DetailServiceTests
         Assert.Equal(safeDetail.Count, createdDetail.Count);
         Assert.Equal(safeDetail.Status, createdDetail.Status);
     }
-    
+
+    [Fact]
+    public void Test2_CreateDetail_Validator_ReturnError()
+    {
+
+        var principal = new ClaimsPrincipal();
+        
+        var failures = new List<ValidationFailure>
+        {
+            new ValidationFailure("PropName", "Some error message")
+        };
+        
+        _fakeValidator
+            .Setup(v => v.Validate(It.IsAny<CreateDetailDto>()))
+            .Returns(new ValidationResult(failures));
+
+        var invalidDto = new CreateDetailDto
+        {
+            Name = "TestDetail",
+            Count = -34,
+            Status = "В процессе"
+        };
+
+        var result = _service.CreateDetail(invalidDto, principal);
+        
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Validator, result.Error.Type);
+        Assert.Empty(_fakeDb.Details);
+    }
 }
