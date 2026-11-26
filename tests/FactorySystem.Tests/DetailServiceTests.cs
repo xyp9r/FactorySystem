@@ -109,4 +109,28 @@ public class DetailServiceTests
         Assert.Equal(ErrorType.Validator, result.Error.Type);
         Assert.Empty(_fakeDb.Details);
     }
+    
+    [Fact]
+    
+    public void Test3_CreateDetail_Unauthorized_ReturnError()
+    {
+        List<Claim> claims = new List<Claim>();
+        claims.Add(new Claim(ClaimTypes.Name, "John Doe"));
+        
+        var identity = new ClaimsIdentity(claims, "Test");
+        var principal = new ClaimsPrincipal(identity);
+
+        var safeDetail = new CreateDetailDto
+        {
+            Name = "TestDetail",
+            Count = 6,
+            Status = "В процессе"
+        };
+        
+        var result = _service.CreateDetail(safeDetail, principal);
+        
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Unauthorized, result.Error.Type);
+        Assert.Empty(_fakeDb.Details);
+    }
 }
