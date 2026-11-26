@@ -6,7 +6,6 @@ using FactorySystem.Endpoints;
 using FluentValidation;
 using FluentValidation.Results;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Components.Authorization;
 using Moq;
 
 namespace FactorySystem.Tests;
@@ -42,14 +41,8 @@ public class DetailServiceTests
     [Fact]
     public void Test1_CreateDetail_ReturnSuccess()
     {
-
-        List<Claim> claims = new List<Claim>();
-        claims.Add(new Claim(ClaimTypes.Name, "John Doe"));
-
-        var identity = new ClaimsIdentity(claims, "Test");
-
-        var principal = new ClaimsPrincipal(identity);
-
+        var principal = CreateFakeUser();
+        
         var testUser = new User
         {
             Name = "John Doe",
@@ -114,11 +107,7 @@ public class DetailServiceTests
     
     public void Test3_CreateDetail_Unauthorized_ReturnError()
     {
-        List<Claim> claims = new List<Claim>();
-        claims.Add(new Claim(ClaimTypes.Name, "John Doe"));
-        
-        var identity = new ClaimsIdentity(claims, "Test");
-        var principal = new ClaimsPrincipal(identity);
+        var principal = CreateFakeUser();
 
         var safeDetail = new CreateDetailDto
         {
@@ -132,5 +121,16 @@ public class DetailServiceTests
         Assert.False(result.IsSuccess);
         Assert.Equal(ErrorType.Unauthorized, result.Error.Type);
         Assert.Empty(_fakeDb.Details);
+    }
+
+    private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
+    {
+        List<Claim> claims = new List<Claim>();
+        claims.Add(new Claim(ClaimTypes.Name, name));
+        claims.Add(new Claim(ClaimTypes.Role, role));
+
+        var identity = new ClaimsIdentity(claims, "Test");
+
+        return new ClaimsPrincipal(identity);
     }
 }
