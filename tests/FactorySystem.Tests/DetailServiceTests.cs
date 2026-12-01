@@ -169,6 +169,41 @@ public class DetailServiceTests
             );
     }
 
+    [Fact]
+    public void Test5_GetDetail_ReturnsSuccess()
+    {
+        var fakeDetail = new Detail()
+        {
+            Name = "TestDetail2",
+            Id = 1,
+            Count = 2,
+            Status = "Готово",
+            CreatorId = 2,
+        };
+        
+        var safeDetail = new Detail()
+        {
+            Name = "TestDetail",
+            Id = 777,
+            Count = 6,
+            Status = "В процессе",
+            CreatorId = 1,
+        };
+
+        _fakeDb.Details.Add(fakeDetail);
+        _fakeDb.Details.Add(safeDetail);
+        _fakeDb.SaveChanges();
+
+        var result = _service.GetDetail(safeDetail.Id);
+        
+        Assert.True(result.IsSuccess);
+        Assert.Equal(safeDetail.Name, result.Value.Name);
+        Assert.Equal(safeDetail.Id, result.Value.Id);
+        Assert.Equal(safeDetail.Count, result.Value.Count);
+        Assert.Equal(safeDetail.Status, result.Value.Status);
+        Assert.Equal(safeDetail.CreatorId, result.Value.CreatorId);
+    }
+
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
     {
         List<Claim> claims = new List<Claim>();
