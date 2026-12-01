@@ -104,7 +104,6 @@ public class DetailServiceTests
     }
     
     [Fact]
-    
     public void Test3_CreateDetail_Unauthorized_ReturnError()
     {
         var principal = CreateFakeUser();
@@ -123,11 +122,59 @@ public class DetailServiceTests
         Assert.Empty(_fakeDb.Details);
     }
 
+    [Fact]
+    public void Test4_GetDetailsAll_ReturnsSuccess()
+    {
+        var newDetail = new Detail
+        {
+          Name = "TestDetail",
+          Id = 777,
+          Count = 6,
+          Status = "В процессе",
+          CreatorId = 1,
+        };
+
+        var anotherDetail = new Detail
+        {
+            Name = "Another TestDetail",
+            Id = 778,
+            Count = 13,
+            Status = "Готово",
+            CreatorId = 2,
+        };
+
+        _fakeDb.Details.Add(newDetail);
+        _fakeDb.Details.Add(anotherDetail);
+        _fakeDb.SaveChanges();
+
+        var result = _service.GetDetailsAll();
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(2, result.Value.Count);
+        Assert.Contains(
+            result.Value,
+            d => d.Name == newDetail.Name
+                && d.Id == newDetail.Id
+                && d.Count == newDetail.Count
+                && d.Status == newDetail.Status
+                && d.CreatorId == newDetail.CreatorId
+            );
+        Assert.Contains(
+            result.Value, 
+            d => d.Name == anotherDetail.Name
+                && d.Id == anotherDetail.Id
+                && d.Count == anotherDetail.Count
+                && d.Status == anotherDetail.Status
+                && d.CreatorId == anotherDetail.CreatorId
+            );
+    }
+
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
     {
         List<Claim> claims = new List<Claim>();
         claims.Add(new Claim(ClaimTypes.Name, name));
         claims.Add(new Claim(ClaimTypes.Role, role));
+        claims.Add(new Claim(ClaimTypes.NameIdentifier, "1"));
 
         var identity = new ClaimsIdentity(claims, "Test");
 
