@@ -204,6 +204,60 @@ public class DetailServiceTests
         Assert.Equal(safeDetail.CreatorId, result.Value.CreatorId);
     }
 
+    [Fact]
+    public void Test6_UpdateDetail_ReturnsSuccess()
+    {
+        var principal = CreateFakeUser();
+        
+        var testUser = new User
+        {
+            Name = "John Doe",
+            Id = 1,
+            Role = "Worker",
+            PasswordHash = "123"
+        };
+        
+        _fakeDb.Users.Add(testUser);
+        _fakeDb.SaveChanges();
+
+        var safeDetail = new Detail()
+        {
+            Name = "TestDetail",
+            Id = 777,
+            Count = 6,
+            Status = "В процессе",
+            CreatorId = 1,
+        };
+
+        _fakeDb.Details.Add(safeDetail);
+        _fakeDb.SaveChanges();
+
+        var newDetail = new CreateDetailDto()
+        {
+            Name = "NewDetail",
+            Count = 7,
+            Status = "Готово"
+        };
+        
+        var result = _service.UpdateDetail(newDetail, principal, safeDetail.Id);
+        
+        var updatedDetail = _fakeDb.Details.Find(safeDetail.Id);
+        
+        Assert.True(result.IsSuccess);
+        Assert.Equal(newDetail.Name, result.Value.Name);
+        Assert.Equal(newDetail.Count, result.Value.Count);
+        Assert.Equal(newDetail.Status, result.Value.Status);
+        Assert.Equal(testUser.Id, result.Value.CreatorId);
+        Assert.Equal(safeDetail.Id, result.Value.Id);
+        
+        Assert.NotNull(updatedDetail);
+        Assert.Equal(newDetail.Name, updatedDetail.Name);
+        Assert.Equal(newDetail.Count, updatedDetail.Count);
+        Assert.Equal(newDetail.Status, updatedDetail.Status);
+        Assert.Equal(testUser.Id, updatedDetail.CreatorId);
+        Assert.Equal(safeDetail.Id, updatedDetail.Id);
+    }
+
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
     {
         List<Claim> claims = new List<Claim>();
