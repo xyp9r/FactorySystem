@@ -258,6 +258,27 @@ public class DetailServiceTests
         Assert.Equal(safeDetail.Id, updatedDetail.Id);
     }
 
+    [Fact]
+    public void Test7_GetDetail_NotFound_ReturnsError()
+    {
+        var fakeDetail = new Detail()
+        {
+            Name = "TestDetail",
+            Id = 777,
+            Count = 6,
+            Status = "В процессе",
+            CreatorId = 4,
+        };
+        
+        _fakeDb.Details.Add(fakeDetail);
+        _fakeDb.SaveChanges();
+        
+        var result = _service.GetDetail(13);
+        
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.NotFound, result.Error.Type);
+    }
+
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
     {
         List<Claim> claims = new List<Claim>();
