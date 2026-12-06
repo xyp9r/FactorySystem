@@ -279,6 +279,15 @@ public class DetailServiceTests
         Assert.Equal(ErrorType.NotFound, result.Error.Type);
     }
 
+    [Fact]
+    public void Test8_GetDetailsAll_EmptyDb_ReturnsEmptyList()
+    {
+        var result = _service.GetDetailsAll();
+
+        Assert.True(result.IsSuccess);
+        Assert.Empty(result.Value);
+    }
+
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
     {
         List<Claim> claims = new List<Claim>();
