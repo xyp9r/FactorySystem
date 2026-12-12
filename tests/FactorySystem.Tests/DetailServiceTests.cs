@@ -2,7 +2,6 @@ using FactorySystem.Data;
 using FactorySystem.Models;
 using FactorySystem.Services;
 using Microsoft.EntityFrameworkCore;
-using FactorySystem.Endpoints;
 using FluentValidation;
 using FluentValidation.Results;
 using System.Security.Claims;
@@ -286,6 +285,35 @@ public class DetailServiceTests
 
         Assert.True(result.IsSuccess);
         Assert.Empty(result.Value);
+    }
+
+    [Fact]
+    public void Test9_UpdateDetail_InvalidDto_ReturnsValidatorError()
+    {
+        
+        var principal = new ClaimsPrincipal();
+        
+        var failures = new List<ValidationFailure>
+        {
+            new ValidationFailure("PropName", "Some error message")
+        };
+        
+        _fakeValidator
+            .Setup(v => v.Validate(It.IsAny<CreateDetailDto>()))
+            .Returns(new ValidationResult(failures));
+
+        var newDetail = new CreateDetailDto()
+        {
+            Name = "NewDetail",
+            Count = -7,
+            Status = "Готово"
+        };
+        
+        var result = _service.UpdateDetail(newDetail, principal, 1);
+        
+        Assert.False(result.IsSuccess);
+        Assert.Null(result.Value);
+        Assert.Equal(ErrorType.Validator, result.Error.Type);
     }
 
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
