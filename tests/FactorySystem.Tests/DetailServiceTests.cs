@@ -316,6 +316,24 @@ public class DetailServiceTests
         Assert.Equal(ErrorType.Validator, result.Error.Type);
     }
 
+    [Fact]
+    public void Test10_UpdateDetail_UserNotFound_ReturnsUnauthorizedError()
+    {
+        var principal = CreateFakeUser();
+
+        var safeDetail = new CreateDetailDto()
+        {
+            Name = "TestDetail",
+            Count = 6,
+            Status = "В процессе"
+        };
+        
+        var result = _service.UpdateDetail(safeDetail, principal, 1);
+        
+        Assert.False(result.IsSuccess);
+        Assert.Equal(ErrorType.Unauthorized, result.Error.Type);
+    }
+
     private ClaimsPrincipal CreateFakeUser(string name = "John Doe", string role = "Worker")
     {
         List<Claim> claims = new List<Claim>();
